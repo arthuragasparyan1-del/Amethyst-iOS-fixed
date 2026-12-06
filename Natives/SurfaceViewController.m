@@ -1,3 +1,4 @@
+
 #import <AVFoundation/AVFoundation.h>
 #import <GameController/GameController.h>
 #import <objc/runtime.h>
@@ -30,7 +31,7 @@
 #include <dlfcn.h>
 
 int memorystatus_control(uint32_t command, int32_t pid, uint32_t flags, void *buffer, size_t buffersize);
-#define MEMORYSTATUS_CMD_SET_JETSAM_TASK_LIMIT        6
+#define MEMORYSTATUS_CMD_SET_JETSAM_TASK_LIMIT 6
 
 static int currentHotbarSlot = -1;
 static GameSurfaceView* pojavWindow;
@@ -77,13 +78,12 @@ static GameSurfaceView* pojavWindow;
     [super viewDidLoad];
     isControlModifiable = NO;
     self.isMacCatalystApp = NSProcessInfo.processInfo.isMacCatalystApp;
+
     // Load MetalHUD library
     dlopen("/usr/lib/libMTLHud.dylib", 0);
 
     self.lightHaptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:(UIImpactFeedbackStyleLight)];
     self.mediumHaptic = [[UIImpactFeedbackGenerator alloc] initWithStyle:(UIImpactFeedbackStyleMedium)];
-
-    //setPrefBool(@"internal.internal_launch_on_boot", NO);
 
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     BOOL isTVOS = realUIIdiom == UIUserInterfaceIdiomTV;
@@ -92,11 +92,11 @@ static GameSurfaceView* pojavWindow;
         [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     }
 
-    // Perform Gamepad joystick ticking, while also controlling frame rate?
     id tickInput = ^{
         [GyroInput tick];
         [ControllerInput tick];
     };
+
     CADisplayLink *displayLink = [CADisplayLink displayLinkWithTarget:tickInput selector:@selector(invoke)];
     if (@available(iOS 15.0, tvOS 15.0, *)) {
         if(getPrefBool(@"video.max_framerate")) {
@@ -117,7 +117,7 @@ static GameSurfaceView* pojavWindow;
     self.ctrlView = [[ControlLayout alloc] initWithFrame:getSafeArea(self.view.frame)];
 
     [self performSelector:@selector(initCategory_Navigation)];
-    
+
     self.surfaceView = [[GameSurfaceView alloc] initWithFrame:self.view.frame];
     self.surfaceView.layer.contentsScale = screenScale;
     self.surfaceView.layer.magnificationFilter = self.surfaceView.layer.minificationFilter = kCAFilterNearest;
@@ -134,7 +134,6 @@ static GameSurfaceView* pojavWindow;
 
     [self performSelector:@selector(setupCategory_Navigation)];
 
-    
     UIHoverGestureRecognizer *hoverGesture = [[NSClassFromString(@"UIHoverGestureRecognizer") alloc] initWithTarget:self action:@selector(surfaceOnHover:)];
     [self.touchView addGestureRecognizer:hoverGesture];
 
@@ -162,7 +161,7 @@ static GameSurfaceView* pojavWindow;
     self.longPressGesture.cancelsTouchesInView = NO;
     self.longPressGesture.delegate = self;
     [self.touchView addGestureRecognizer:self.longPressGesture];
-    
+
     self.longPressTwoGesture = [[UILongPressGestureRecognizer alloc]initWithTarget:self action:@selector(keyboardGesture:)];
     self.longPressTwoGesture.numberOfTouchesRequired = 2;
     self.longPressTwoGesture.allowedTouchTypes = @[@(UITouchTypeDirect)];
@@ -182,7 +181,7 @@ static GameSurfaceView* pojavWindow;
     virtualMouseEnabled = getPrefBool(@"control.virtmouse_enable");
     virtualMouseFrame = CGRectMake(self.view.frame.size.width / 2, self.view.frame.size.height / 2, 18, 27);
     self.mousePointerView = [[UIImageView alloc] initWithFrame:virtualMouseFrame];
-    self.mousePointerView.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleRightMargin |UIViewAutoresizingFlexibleBottomMargin;
+    self.mousePointerView.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleTopMargin | UIViewAutoresizingFlexibleRightMargin | UIViewAutoresizingFlexibleBottomMargin;
     self.mousePointerView.hidden = !virtualMouseEnabled;
     self.mousePointerView.image = [UIImage imageNamed:@"MousePointer"];
     self.mousePointerView.userInteractionEnabled = NO;
@@ -207,6 +206,7 @@ static GameSurfaceView* pojavWindow;
     self.swipeableButtons = [[NSMutableArray alloc] init];
 
     [KeyboardInput initKeycodeTable];
+
     self.mouseConnectCallback = [[NSNotificationCenter defaultCenter] addObserverForName:GCMouseDidConnectNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *note) {
         NSLog(@"Input: Mouse connected!");
         GCMouse* mouse = note.object;
@@ -214,6 +214,7 @@ static GameSurfaceView* pojavWindow;
         self.mousePointerView.hidden = isGrabbing || !virtualMouseEnabled;
         [self setNeedsUpdateOfPrefersPointerLocked];
     }];
+
     self.mouseDisconnectCallback = [[NSNotificationCenter defaultCenter] addObserverForName:GCMouseDidDisconnectNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *note) {
         NSLog(@"Input: Mouse disconnected!");
         GCMouse* mouse = note.object;
@@ -227,12 +228,11 @@ static GameSurfaceView* pojavWindow;
             self.ctrlView.hidden = NO;
         }
     }];
+
     if (GCMouse.current != nil) {
         [self registerMouseCallbacks:GCMouse.current];
     }
-    
 
-    // TODO: deal with multiple controllers by letting users decide which one to use?
     self.controllerConnectCallback = [[NSNotificationCenter defaultCenter] addObserverForName:GCControllerDidConnectNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *note) {
         NSLog(@"Input: Controller connected!");
         GCController* controller = note.object;
@@ -244,6 +244,7 @@ static GameSurfaceView* pojavWindow;
             self.ctrlView.hidden = YES;
         }
     }];
+
     self.controllerDisconnectCallback = [[NSNotificationCenter defaultCenter] addObserverForName:GCControllerDidDisconnectNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification *note) {
         NSLog(@"Input: Controller disconnected!");
         GCController* controller = note.object;
@@ -252,6 +253,7 @@ static GameSurfaceView* pojavWindow;
             self.ctrlView.hidden = NO;
         }
     }];
+
     if (GCController.controllers.count == 1) {
         [ControllerInput initKeycodeTable];
         [ControllerInput registerControllerCallbacks:GCController.controllers.firstObject];
@@ -261,7 +263,6 @@ static GameSurfaceView* pojavWindow;
 
     [self performSelector:@selector(initCategory_LogView)];
 
-    // [self setPreferredFramesPerSecond:1000];
     [self updateJetsamControl];
     [self updatePreferenceChanges];
     [self loadCustomControls];
@@ -283,6 +284,7 @@ static GameSurfaceView* pojavWindow;
     NSError *sessionError = nil;
     AVAudioSessionCategory category;
     AVAudioSessionCategoryOptions options = 0;
+
     if(getPrefBool(@"video.allow_microphone")) {
         category = AVAudioSessionCategoryPlayAndRecord;
         options |= AVAudioSessionCategoryOptionAllowAirPlay | AVAudioSessionCategoryOptionAllowBluetoothA2DP | AVAudioSessionCategoryOptionDefaultToSpeaker;
@@ -291,9 +293,11 @@ static GameSurfaceView* pojavWindow;
     } else {
         category = AVAudioSessionCategoryPlayback;
     }
+
     if(!getPrefBool(@"video.silence_other_audio")) {
         options |= AVAudioSessionCategoryOptionMixWithOthers;
     }
+
     AVAudioSession *session = AVAudioSession.sharedInstance;
     [session setCategory:category withOptions:options error:&sessionError];
     [session setActive:YES error:&sessionError];
@@ -303,7 +307,7 @@ static GameSurfaceView* pojavWindow;
     if (!getEntitlementValue(@"com.apple.private.memorystatus")) {
         return;
     }
-    // More 1024MB is necessary for other memory regions (native, Java GC, etc.)
+
     int limit = getPrefInt(@"java.allocated_memory") + 1024;
     if (memorystatus_control(MEMORYSTATUS_CMD_SET_JETSAM_TASK_LIMIT, getpid(), limit, NULL, 0) == -1) {
         NSLog(@"Failed to set Jetsam task limit: error: %s", strerror(errno));
@@ -313,7 +317,6 @@ static GameSurfaceView* pojavWindow;
 }
 
 - (void)updatePreferenceChanges {
-    // Update UITextField auto correction
     if (getPrefBool(@"debug.debug_auto_correction")) {
         self.inputTextField.autocorrectionType = UITextAutocorrectionTypeDefault;
     } else {
@@ -330,7 +333,6 @@ static GameSurfaceView* pojavWindow;
     virtualMouseEnabled = getPrefBool(@"control.virtmouse_enable");
     self.mousePointerView.hidden = isGrabbing || !virtualMouseEnabled;
 
-    // Update virtual mouse scale
     CGFloat mouseScale = getPrefFloat(@"control.mouse_scale") / 100.0;
     virtualMouseFrame = CGRectMake(self.view.frame.size.width / 2, self.view.frame.size.height / 2, 18.0 * mouseScale, 27 * mouseScale);
     self.mousePointerView.frame = virtualMouseFrame;
@@ -339,7 +341,6 @@ static GameSurfaceView* pojavWindow;
     [self.ctrlView hideViewFromCapture:self.shouldHideControlsFromRecording];
     self.ctrlView.frame = getSafeArea(self.view.frame);
 
-    // Update gestures state
     self.slideableHotbar = getPrefBool(@"control.slideable_hotbar");
     self.enableMouseGestures = getPrefBool(@"control.gesture_mouse");
     self.enableHotbarGestures = getPrefBool(@"control.gesture_hotbar");
@@ -349,18 +350,16 @@ static GameSurfaceView* pojavWindow;
     self.doubleTapGesture.enabled = self.enableHotbarGestures;
     self.longPressGesture.minimumPressDuration = getPrefFloat(@"control.press_duration") / 1000.0;
 
-    // Update audio settings
     [self updateAudioSettings];
-    // Update resolution
     [self updateSavedResolution];
-    // Update performance HUD visibility
+
     if (@available(iOS 16, tvOS 16, *)) {
         if ([self.surfaceView.layer isKindOfClass:CAMetalLayer.class]) {
             BOOL perfHUDEnabled = getPrefBool(@"video.performance_hud");
             ((CAMetalLayer *)self.surfaceView.layer).developerHUDProperties = perfHUDEnabled ? @{@"mode": @"default"} : nil;
         }
     }
-    // Update pointer lock state
+
     [self setNeedsUpdateOfPrefersPointerLocked];
 }
 
@@ -377,7 +376,7 @@ static GameSurfaceView* pojavWindow;
     }
 
     resolutionScale = getPrefFloat(@"video.resolution") / 100.0;
-    // ANGLE sizes its drawable from bounds * contentsScale and ignores drawableSize, MoltenVK compares the two
+
     ame_renderer_t renderer = ame_renderer_from_name(getenv("AME_RENDERER"));
     BOOL vulkanNative = ame_renderer_is_vulkan_native(renderer) || AMVulkanNativeActive();
     BOOL scaledByLayer = ame_renderer_uses_angle(renderer) || vulkanNative;
@@ -386,11 +385,9 @@ static GameSurfaceView* pojavWindow;
     physicalWidth = roundf(self.surfaceView.frame.size.width * self.screenScale);
     physicalHeight = roundf(self.surfaceView.frame.size.height * self.screenScale);
 
-    // Minecraft's internal render resolution.
     windowWidth = roundf(physicalWidth * resolutionScale);
     windowHeight = roundf(physicalHeight * resolutionScale);
 
-    // Resolution should not be odd.
     if ((windowWidth % 2) != 0) {
         --windowWidth;
     }
@@ -399,7 +396,6 @@ static GameSurfaceView* pojavWindow;
     }
 
     if (vulkanNative) {
-        // must match what MoltenVK derives from the layer, see ame_vk_drawable_extent
         uint32_t w, h;
         ame_vk_drawable_extent(self.surfaceView.bounds.size.width, self.surfaceView.bounds.size.height,
                                self.surfaceView.layer.contentsScale, &w, &h);
@@ -407,15 +403,12 @@ static GameSurfaceView* pojavWindow;
         windowHeight = h;
     }
 
-    // the Vulkan driver owns drawableSize for Kosmic Krisp, only MoltenVK and ANGLE get it from here
     if ([self.surfaceView.layer isKindOfClass:CAMetalLayer.class] && !ame_vulkan_driver_sizes_layer(renderer)) {
         ((CAMetalLayer *)self.surfaceView.layer).drawableSize =
             CGSizeMake(MAX(windowWidth, 1), MAX(windowHeight, 1));
     }
 
     AmethystSDL3ApplyResolutionScale();
-
-    // Tell Minecraft/MobileGL about the internal render resolution.
     CallbackBridge_nativeSendScreenSize(windowWidth, windowHeight);
 }
 
@@ -423,9 +416,11 @@ static GameSurfaceView* pojavWindow;
     for (UIView *view in self.ctrlView.subviews) {
         ControlButton *button = (ControlButton *)view;
         if (!button.canBeHidden) continue;
+
         BOOL hidden = hide || !(
             (isGrabbing && [button.properties[@"displayInGame"] boolValue]) ||
             (!isGrabbing && [button.properties[@"displayInMenu"] boolValue]));
+
         if (!hidden && ![button isKindOfClass:ControlSubButton.class]) {
             button.hidden = hidden;
             if ([button isKindOfClass:ControlDrawer.class]) {
@@ -438,19 +433,19 @@ static GameSurfaceView* pojavWindow;
 }
 
 - (void)updateGrabState {
-    // Update cursor position
     if (isGrabbing == JNI_TRUE) {
         CGFloat screenScale = self.screenScale;
         CallbackBridge_nativeSendCursorPos(ACTION_DOWN, lastVirtualMousePoint.x * screenScale, lastVirtualMousePoint.y * screenScale);
+
         virtualMouseFrame.origin.x = self.view.frame.size.width / 2;
         virtualMouseFrame.origin.y = self.view.frame.size.height / 2;
         self.mousePointerView.frame = virtualMouseFrame;
     }
+
     self.scrollPanGesture.enabled = !isGrabbing;
     self.mousePointerView.hidden = isGrabbing || !virtualMouseEnabled;
     [self setNeedsUpdateOfPrefersPointerLocked];
 
-    // Update buttons visibility
     [self updateControlHiddenState:NO];
 }
 
@@ -460,6 +455,7 @@ static GameSurfaceView* pojavWindow;
         if (minVersion == 0) {
             minVersion = [self.metadata[@"javaVersion"][@"version"] intValue];
         }
+
         launchJVM(
             BaseAuthenticator.current.authData[@"username"],
             self.metadata,
@@ -472,6 +468,7 @@ static GameSurfaceView* pojavWindow;
 - (void)loadCustomControls {
     self.edgeGesture.enabled = YES;
     [self.swipeableButtons removeAllObjects];
+
     NSString *controlFile = [PLProfiles resolveKeyForCurrentProfile:@"defaultTouchCtrl"];
     [self.ctrlView loadControlFile:controlFile];
 
@@ -481,9 +478,11 @@ static GameSurfaceView* pojavWindow;
 
         button.canBeHidden = YES;
         BOOL isMenuButton = NO;
+
         for (int i = 0; i < 4; i++) {
             int keycodeInt = [button.properties[@"keycodes"][i] intValue];
             button.canBeHidden &= keycodeInt != SPECIALBTN_TOGGLECTRL && keycodeInt != SPECIALBTN_VIRTUALMOUSE;
+
             if (keycodeInt == SPECIALBTN_MENU) {
                 menuButton = button;
             }
@@ -505,11 +504,13 @@ static GameSurfaceView* pojavWindow;
 
     if (menuButton) {
         NSMutableArray *items = [NSMutableArray new];
+
         for (int i = 0; i < self.menuArray.count; i++) {
             UIAction *item = [UIAction actionWithTitle:localize(self.menuArray[i], nil) image:nil identifier:nil
                 handler:^(id action) {[self didSelectMenuItem:i];}];
             [items addObject:item];
         }
+
         menuButton.menu = [UIMenu menuWithTitle:@"" image:nil identifier:nil
             options:UIMenuOptionsDisplayInline children:items];
         menuButton.showsMenuAsPrimaryAction = YES;
@@ -519,7 +520,7 @@ static GameSurfaceView* pojavWindow;
 
 - (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator
 {
-    [coordinator animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext>  _Nonnull context) {
+    [coordinator animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
         self.rootView.bounds = CGRectMake(0, 0, size.width + 30.0, size.height);
 
         CGRect frame = self.view.frame;
@@ -528,16 +529,15 @@ static GameSurfaceView* pojavWindow;
         self.inputTextField.frame = CGRectMake(0, -32.0, size.width, 30.0);
         [self viewWillTransitionToSize_Navigation:frame];
 
-        // Update custom controls button position
         self.ctrlView.frame = getSafeArea(self.view.frame);
         [self.ctrlView.subviews makeObjectsPerformSelector:@selector(update)];
 
-        // Update game resolution
         [self updateSavedResolution];
         [GyroInput updateOrientation];
-    } completion:^(id<UIViewControllerTransitionCoordinatorContext>  _Nonnull context) {
+    } completion:^(id<UIViewControllerTransitionCoordinatorContext> _Nonnull context) {
         virtualMouseFrame = self.mousePointerView.frame;
     }];
+
     [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
 }
 
@@ -550,8 +550,10 @@ static GameSurfaceView* pojavWindow;
 - (void)sendTouchPoint:(CGPoint)location withEvent:(int)event
 {
     CGFloat screenScale = self.screenScale;
+
     if (!isGrabbing) {
         screenScale *= resolutionScale;
+
         if (virtualMouseEnabled) {
             if (event == ACTION_MOVE) {
                 virtualMouseFrame.origin.x += (location.x - lastVirtualMousePoint.x) * self.mouseSpeed;
@@ -561,15 +563,20 @@ static GameSurfaceView* pojavWindow;
                 virtualMouseFrame.origin.x += location.x * self.mouseSpeed;
                 virtualMouseFrame.origin.y += location.y * self.mouseSpeed;
             }
+
             virtualMouseFrame.origin.x = clamp(virtualMouseFrame.origin.x, 0, self.surfaceView.frame.size.width);
             virtualMouseFrame.origin.y = clamp(virtualMouseFrame.origin.y, 0, self.surfaceView.frame.size.height);
+
             lastVirtualMousePoint = location;
             self.mousePointerView.frame = virtualMouseFrame;
+
             CallbackBridge_nativeSendCursorPos(event, virtualMouseFrame.origin.x * screenScale, virtualMouseFrame.origin.y * screenScale);
             return;
         }
+
         lastVirtualMousePoint = location;
     }
+
     CallbackBridge_nativeSendCursorPos(event, location.x * screenScale, location.y * screenScale);
 }
 
@@ -586,7 +593,6 @@ static GameSurfaceView* pojavWindow;
             self.inputTextField.alpha = 1.0f;
         } else {
             [self.inputTextField becomeFirstResponder];
-            // Insert an undeletable space
             self.inputTextField.text = @" ";
         }
     }
@@ -596,55 +602,51 @@ static GameSurfaceView* pojavWindow;
 {
     CGPoint locationInView = [touchEvent locationInView:self.rootView];
 
-    //if (touchEvent.view == self.surfaceView) {
-        switch (event) {
-            case ACTION_DOWN:
-                self.clickRange = CGRectMake(locationInView.x - 2, locationInView.y - 2, 5, 5);
-                self.shouldTriggerClick = YES;
-                break;
+    switch (event) {
+        case ACTION_DOWN:
+            self.clickRange = CGRectMake(locationInView.x - 2, locationInView.y - 2, 5, 5);
+            self.shouldTriggerClick = YES;
+            break;
 
-            case ACTION_MOVE:
-                if (self.shouldTriggerClick && !CGRectContainsPoint(self.clickRange, locationInView)) {
-                    self.shouldTriggerClick = NO;
-                }
-                break;
-        }
+        case ACTION_MOVE:
+            if (self.shouldTriggerClick && !CGRectContainsPoint(self.clickRange, locationInView)) {
+                self.shouldTriggerClick = NO;
+            }
+            break;
+    }
 
-        if (touchEvent == self.hotbarTouch && self.slideableHotbar && ![self isTouchInactive:self.hotbarTouch]) {
-            CGFloat screenScale = [[UIScreen mainScreen] scale];
-            int slot = self.enableHotbarGestures ?
+    if (touchEvent == self.hotbarTouch && self.slideableHotbar && ![self isTouchInactive:self.hotbarTouch]) {
+        CGFloat screenScale = [[UIScreen mainScreen] scale];
+
+        int slot = self.enableHotbarGestures ?
             callback_SurfaceViewController_touchHotbar(locationInView.x * screenScale, locationInView.y * screenScale) : -1;
-            if (slot != -1 && currentHotbarSlot != slot && (event == ACTION_DOWN || currentHotbarSlot != -1)) {
-                currentHotbarSlot = slot;
-                CallbackBridge_nativeSendKey(slot, 0, 1, 0);
-                CallbackBridge_nativeSendKey(slot, 0, 0, 0);
-                return;
-            } /* else if ((event == ACTION_MOVE || event == ACTION_UP) && slot == -1 && currentHotbarSlot != -1) {
-                return;
-            } */
-            
-            if (event == ACTION_DOWN && slot == -1) {
-                currentHotbarSlot = -1;
-            }
-            /*
-            if (currentHotbarSlot != -1) {
-                return;
-            }
-            */
+
+        if (slot != -1 && currentHotbarSlot != slot && (event == ACTION_DOWN || currentHotbarSlot != -1)) {
+            currentHotbarSlot = slot;
+            CallbackBridge_nativeSendKey(slot, 0, 1, 0);
+            CallbackBridge_nativeSendKey(slot, 0, 0, 0);
             return;
         }
 
-        if (touchEvent == self.primaryTouch) {
-            if ([self isTouchInactive:self.primaryTouch]) return; // FIXME: should be? ACTION_UP will never be sent
-            if (event == ACTION_MOVE && isGrabbing) {
-                event = ACTION_MOVE_MOTION;
-                CGPoint prevLocationInView = [touchEvent previousLocationInView:self.rootView];
-                locationInView.x -= prevLocationInView.x;
-                locationInView.y -= prevLocationInView.y;
-            }
-            [self sendTouchPoint:locationInView withEvent:event];
+        if (event == ACTION_DOWN && slot == -1) {
+            currentHotbarSlot = -1;
         }
-    //}
+
+        return;
+    }
+
+    if (touchEvent == self.primaryTouch) {
+        if ([self isTouchInactive:self.primaryTouch]) return;
+
+        if (event == ACTION_MOVE && isGrabbing) {
+            event = ACTION_MOVE_MOTION;
+            CGPoint prevLocationInView = [touchEvent previousLocationInView:self.rootView];
+            locationInView.x -= prevLocationInView.x;
+            locationInView.y -= prevLocationInView.y;
+        }
+
+        [self sendTouchPoint:locationInView withEvent:event];
+    }
 }
 
 - (void)pressesBegan:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event {
@@ -655,7 +657,6 @@ static GameSurfaceView* pojavWindow;
             handled = YES;
         }
     }
-    
 
     if (!handled) {
         [super pressesBegan:presses withEvent:event];
@@ -670,7 +671,6 @@ static GameSurfaceView* pojavWindow;
             handled = YES;
         }
     }
-    
 
     if (!handled) {
         [super pressesEnded:presses withEvent:event];
@@ -678,7 +678,6 @@ static GameSurfaceView* pojavWindow;
 }
 
 - (void)pressesCancelled:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event {
-    // a cancelled press never gets a pressesEnded, release the key or it stays down
     BOOL handled = NO;
 
     for (UIPress *press in presses) {
@@ -696,25 +695,37 @@ static GameSurfaceView* pojavWindow;
     return GCMouse.mice.count > 0 && (isGrabbing || virtualMouseEnabled);
 }
 
+#pragma mark - Physical mouse callbacks
+
 - (void)registerMouseCallbacks:(GCMouse *)mouse {
     NSLog(@"Input: Got mouse %@", mouse);
+
     mouse.mouseInput.mouseMovedHandler = ^(GCMouseInput * _Nonnull mouse, float deltaX, float deltaY) {
-        if (!self.view.window.windowScene.pointerLockState.locked) {
+
+        // Allow movement while the virtual mouse is enabled,
+        // even when iPadOS has not locked the system pointer.
+        BOOL pointerLocked =
+            self.view.window.windowScene.pointerLockState.locked;
+
+        if (!pointerLocked && (isGrabbing || !virtualMouseEnabled)) {
             return;
         }
+
         [self sendTouchPoint:CGPointMake(deltaX, -deltaY) withEvent:ACTION_MOVE_MOTION];
     };
 
     mouse.mouseInput.leftButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
         CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, pressed, 0);
     };
+
     mouse.mouseInput.middleButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
         CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_MIDDLE, pressed, 0);
     };
+
     mouse.mouseInput.rightButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
         CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_RIGHT, pressed, 0);
     };
-    // GLFW can handle up to 8 mouse buttons, the first 3 buttons are reserved for left,middle,right
+
     for (int i = 0; i < MIN(mouse.mouseInput.auxiliaryButtons.count, 5); i++) {
         mouse.mouseInput.auxiliaryButtons[i].pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
             CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_4 + i, pressed, 0);
@@ -722,11 +733,10 @@ static GameSurfaceView* pojavWindow;
     }
 
     mouse.mouseInput.scroll.xAxis.valueChangedHandler = ^(GCControllerAxisInput * _Nonnull axis, float value) {
-        // Workaround MC-121772 (macOS/iOS feature)
         CallbackBridge_nativeSendScroll(value, value);
     };
+
     mouse.mouseInput.scroll.yAxis.valueChangedHandler = ^(GCControllerAxisInput * _Nonnull axis, float value) {
-        // Workaround MC-121772 (macOS/iOS feature)
         CallbackBridge_nativeSendScroll(-value, -value);
     };
 
@@ -741,14 +751,16 @@ static GameSurfaceView* pojavWindow;
             [self.lightHaptic impactOccurred];
         }
     }
-    
+
     if (!self.shouldTriggerClick) return;
 
     if (sender.state == UIGestureRecognizerStateRecognized) {
         if (currentHotbarSlot == -1) {
             if (!self.enableMouseGestures) return;
+
             CallbackBridge_nativeSendMouseButton(isGrabbing == JNI_TRUE ?
                 GLFW_MOUSE_BUTTON_RIGHT : GLFW_MOUSE_BUTTON_LEFT, 1, 0);
+
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 33 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
                 CallbackBridge_nativeSendMouseButton(isGrabbing == JNI_TRUE ?
                     GLFW_MOUSE_BUTTON_RIGHT : GLFW_MOUSE_BUTTON_LEFT, 0, 0);
@@ -766,12 +778,14 @@ static GameSurfaceView* pojavWindow;
             [self.lightHaptic impactOccurred];
         }
     }
-    
+
     if (sender.state == UIGestureRecognizerStateRecognized && isGrabbing) {
         CGFloat screenScale = [[UIScreen mainScreen] scale];
         CGPoint point = [sender locationInView:self.rootView];
+
         int hotbarSlot = self.enableHotbarGestures ?
             callback_SurfaceViewController_touchHotbar(point.x * screenScale, point.y * screenScale) : -1;
+
         if (hotbarSlot != -1 && currentHotbarSlot == hotbarSlot) {
             CallbackBridge_nativeSendKey(GLFW_KEY_F, 0, 1, 0);
             CallbackBridge_nativeSendKey(GLFW_KEY_F, 0, 0, 0);
@@ -781,45 +795,48 @@ static GameSurfaceView* pojavWindow;
 
 - (void)surfaceOnHover:(UIGestureRecognizer *)sender {
     if (isGrabbing) return;
-    
+
     CGPoint point = [sender locationInView:self.rootView];
-    // NSLog(@"Mouse move!!");
-    // NSLog(@"Mouse pos = %f, %f", point.x, point.y);
+
     switch (sender.state) {
         case UIGestureRecognizerStateBegan:
             [self sendTouchPoint:point withEvent:ACTION_DOWN];
             break;
+
         case UIGestureRecognizerStateChanged:
             [self sendTouchPoint:point withEvent:ACTION_MOVE];
             break;
+
         case UIGestureRecognizerStateEnded:
         case UIGestureRecognizerStateCancelled:
             [self sendTouchPoint:point withEvent:ACTION_UP];
             break;
+
         default:
-            // point = CGPointMake(-1, -1);
             break;
     }
 }
 
--(void)surfaceOnLongpress:(UILongPressGestureRecognizer *)sender
+- (void)surfaceOnLongpress:(UILongPressGestureRecognizer *)sender
 {
     if (sender.state == UIGestureRecognizerStateBegan || sender.state == UIGestureRecognizerStateEnded){
         if(self.shouldTriggerHaptic) {
             [self.mediumHaptic impactOccurred];
         }
     }
-    
+
     if (!self.slideableHotbar) {
         CGPoint location = [sender locationInView:self.rootView];
         CGFloat screenScale = UIScreen.mainScreen.scale;
+
         currentHotbarSlot = self.enableHotbarGestures ?
             callback_SurfaceViewController_touchHotbar(location.x * screenScale, location.y * screenScale) : -1;
     }
+
     if (sender.state == UIGestureRecognizerStateBegan) {
         self.shouldTriggerClick = NO;
-        if (currentHotbarSlot == -1) {
 
+        if (currentHotbarSlot == -1) {
             if (self.enableMouseGestures)
                 CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, 1, 0);
         } else {
@@ -829,7 +846,7 @@ static GameSurfaceView* pojavWindow;
         // Nothing to do here, already handled in touchesMoved
     } else if (sender.state == UIGestureRecognizerStateCancelled
         || sender.state == UIGestureRecognizerStateFailed
-            || sender.state == UIGestureRecognizerStateEnded)
+        || sender.state == UIGestureRecognizerStateEnded)
     {
         if (currentHotbarSlot == -1) {
             if (self.enableMouseGestures)
@@ -846,12 +863,15 @@ static GameSurfaceView* pojavWindow;
             [self.lightHaptic impactOccurred];
         }
     }
-    
+
     if (isGrabbing) return;
+
     if (sender.state == UIGestureRecognizerStateBegan ||
         sender.state == UIGestureRecognizerStateChanged ||
         sender.state == UIGestureRecognizerStateEnded) {
+
         CGPoint velocity = [sender velocityInView:self.rootView];
+
         if (velocity.x != 0.0f || velocity.y != 0.0f) {
             CallbackBridge_nativeSendScroll(velocity.x/self.view.frame.size.width, velocity.y/self.view.frame.size.height);
         }
@@ -860,7 +880,7 @@ static GameSurfaceView* pojavWindow;
 
 #pragma mark - Input view stuff
 
--(BOOL)textFieldShouldReturn:(UITextField *)textField {
+- (BOOL)textFieldShouldReturn:(UITextField *)textField {
     CallbackBridge_nativeSendKey(GLFW_KEY_ENTER, 0, 1, 0);
     CallbackBridge_nativeSendKey(GLFW_KEY_ENTER, 0, 0, 0);
     textField.text = @" ";
@@ -871,8 +891,10 @@ static GameSurfaceView* pojavWindow;
 
 - (void)executebtn:(ControlButton *)sender withAction:(int)action {
     int held = action == ACTION_DOWN;
+
     for (int i = 0; i < 4; i++) {
         int keycode = ((NSNumber *)sender.properties[@"keycodes"][i]).intValue;
+
         if (keycode < 0) {
             switch (keycode) {
                 case SPECIALBTN_KEYBOARD:
@@ -882,7 +904,6 @@ static GameSurfaceView* pojavWindow;
                             self.inputTextField.alpha = 1.0f;
                         } else {
                             [self.inputTextField becomeFirstResponder];
-                            // Insert an undeletable space
                             self.inputTextField.text = @" ";
                         }
                     }
@@ -936,9 +957,6 @@ static GameSurfaceView* pojavWindow;
                     break;
             }
         } else if (keycode > 0) {
-            // there's no key id 0, but we accidentally used -1 as a special key id, so we had to do that
-            // if (keycode == 0) { keycode = -1; }
-            // at the moment, send unknown keycode does nothing, may even cause performance issue, so ignore it
             CallbackBridge_nativeSendKey(keycode, 0, held, 0);
         }
     }
@@ -949,10 +967,11 @@ static GameSurfaceView* pojavWindow;
     if(self.shouldTriggerHaptic) {
         [self.lightHaptic impactOccurred];
     }
-    
+
     if (sender.savedBackgroundColor == nil) {
         [self executebtn:sender withAction:ACTION_DOWN];
     }
+
     if ([self.swipeableButtons containsObject:sender]) {
         self.swipingButton = sender;
     }
@@ -964,7 +983,9 @@ static GameSurfaceView* pojavWindow;
         [self executebtn_up:self.swipingButton isOutside:NO];
         return;
     }
+
     CGPoint location = [sender locationInView:self.ctrlView];
+
     for (ControlButton *button in self.swipeableButtons) {
         if (CGRectContainsPoint(button.frame, location) && (ControlButton *)self.swipingButton != button) {
             [self executebtn_up:self.swipingButton isOutside:NO];
@@ -990,6 +1011,7 @@ static GameSurfaceView* pojavWindow;
     }
 
     sender.isToggleOn = !sender.isToggleOn;
+
     if (sender.isToggleOn) {
         sender.backgroundColor = [self.view.tintColor colorWithAlphaComponent:CGColorGetAlpha(sender.savedBackgroundColor.CGColor)];
         [self executebtn:sender withAction:ACTION_DOWN];
@@ -1013,6 +1035,7 @@ static GameSurfaceView* pojavWindow;
 
 - (void)executebtn_special_togglebtn:(int)held {
     if (held) return;
+
     self.toggleHidden = !self.toggleHidden;
     [self updateControlHiddenState:self.toggleHidden];
 }
@@ -1020,31 +1043,37 @@ static GameSurfaceView* pojavWindow;
 #pragma mark - Input: On-screen touch events
 
 int touchesMovedCount;
-// Equals to Android ACTION_DOWN
+
 - (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event
 {
     [super touchesBegan:touches withEvent:event];
+
     int i = 0;
+
     for (UITouch *touch in touches) {
         if (touch.type == UITouchTypeIndirectPointer) {
-            continue; // handle this in a different place
+            continue;
         }
+
         CGPoint locationInView = [touch locationInView:self.rootView];
         CGFloat screenScale = [[UIScreen mainScreen] scale];
+
         currentHotbarSlot = self.enableHotbarGestures ?
             callback_SurfaceViewController_touchHotbar(locationInView.x * screenScale, locationInView.y * screenScale) : -1;
+
         if ([self isTouchInactive:self.hotbarTouch] && currentHotbarSlot != -1) {
             self.hotbarTouch = touch;
         }
+
         if ([self isTouchInactive:self.primaryTouch] && currentHotbarSlot == -1) {
             self.primaryTouch = touch;
         }
+
         [self sendTouchEvent:touch withUIEvent:event withEvent:ACTION_DOWN];
         break;
     }
 }
 
-// Equals to Android ACTION_MOVE
 - (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event
 {
     [super touchesMoved:touches withEvent:event];
@@ -1055,36 +1084,35 @@ int touchesMovedCount;
                 CGPoint point = [touch locationInView:self.rootView];
                 [self sendTouchPoint:point withEvent:ACTION_MOVE];
             }
-            continue; // handle this in a different place
+            continue;
         }
+
         if (self.hotbarTouch != touch && [self isTouchInactive:self.primaryTouch]) {
-            // Replace the inactive touch with the current active touch
             self.primaryTouch = touch;
             [self sendTouchEvent:touch withUIEvent:event withEvent:ACTION_DOWN];
         }
+
         [self sendTouchEvent:touch withUIEvent:event withEvent:ACTION_MOVE];
     }
 }
 
-// For ACTION_UP and ACTION_CANCEL
 - (void)touchesEndedGlobal:(NSSet *)touches withEvent:(UIEvent *)event
 {
     for (UITouch *touch in touches) {
         if (touch.type == UITouchTypeIndirectPointer) {
-            continue; // handle this in a different place
+            continue;
         }
+
         [self sendTouchEvent:touch withUIEvent:event withEvent:ACTION_UP];
     }
 }
 
-// Equals to Android ACTION_UP
 - (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event
 {
     [super touchesEnded:touches withEvent:event];
     [self touchesEndedGlobal:touches withEvent:event];
 }
 
-// Equals to Android ACTION_CANCEL
 - (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event
 {
     [super touchesCancelled:touches withEvent:event];
